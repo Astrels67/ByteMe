@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Byte Me AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="ByteMe.css">
+    <script>
+        try {
+            const s = JSON.parse(localStorage.getItem('byteme_settings') || '{}');
+            if (s.theme === 'light') document.documentElement.classList.add('light');
+        } catch (e) { /*  default darkmode since theres no saved */ }
+
+    </script>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+
+
+</head>
+<body>
+
+<!-- icons used -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+        <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+        <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+        <symbol id="i-translate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+        <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></symbol>
+        <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+
+    </defs>
+</svg>
+
+<!-- LOGIN PAGE -->
+<div class="loginbox" id="loginPage">
+
+    <div class="login">
+        <div class="login-logo">
+            <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <rect x="6" y="4" width="28" height="32" rx="9" fill="url(#gLogin)"/>
+                <rect x="11" y="10" width="18" height="9" rx="4.5" fill="#123a33"/>
+                <circle cx="17" cy="14.5" r="1.7" fill="#7be3c3"/>
+                <circle cx="23" cy="14.5" r="1.7" fill="#7be3c3"/>
+                <rect x="13" y="23" width="14" height="8" rx="4" fill="#d9f6ec"/>
+                <circle cx="17" cy="27" r="1.2" fill="#123a33"/>
+                <circle cx="23" cy="27" r="1.2" fill="#123a33"/>
+                <defs>
+                    <linearGradient id="gLogin" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#3ed3a3"/>
+                        <stop offset="1" stop-color="#1b8f6e"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <span>Byte Me AI</span>
+        </div>
+
+        <div class="login-hero">
+            <h1>Generate</h1>
+            <h2>What You</h2>
+            <h3>Want</h3>
+            <p class="tagline">one assistant for your everyday tasks.</p>
+        </div>
+
+        <p class="login-foot">Your ideas are safe with us</p>
+    </div>
+
+    <div class="form">
+
+        <!-- 1. SIGN IN VIEW -->
+        <div class="auth-view" id="viewSignIn">
+            <h4>Welcome Back</h4>
+            <p class="login-sub">Sign-in to your account to continue</p>
+
+            <div class="auth-label-row"><label for="loginEmail">Email Address</label></div>
+            <div class="auth-input has-ic">
+                <svg class="in-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                <input type="email" id="loginEmail" placeholder="name@gmail.com">
+            </div>
+
+            <div class="auth-label-row">
+                <label for="loginPass">Password</label>
+                <a href="#" onclick="showAuthView('viewForgot'); return false;">Forgot Password?</a>
+            </div>
+            <div class="auth-input has-ic has-eye">
+                <svg class="in-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="loginPass" placeholder="••••••••">
+                <button type="button" class="eye" onclick="toggleAuthPass('loginPass', this)" aria-label="Show password">
+                    <svg class="icon"><use href="#i-eye"/></svg>
+                </button>
+            </div>
+
+            <label class="auth-check">
+                <input type="checkbox" id="keepSigned"> Keep me signed in
+            </label>
+
+            <button class="signin" id="signInBtn" type="button" onclick="signIn()" disabled>Sign In</button>
+
+
+            <div class="auth-divider">or continue with</div>
+
+            <div class="social">
+                <!-- Google Identity Services -->
+                <div id="g_id_onload"
+                     data-client_id="749815535933-k7gqo6c5ospjl3ppccvcd61su197ml1d.apps.googleusercontent.com"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleGoogleSignIn"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g-btn-wrap">
+                    <div class="g_id_signin"
+                         data-type="standard"
+                         data-shape="rectangular"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-size="large"
+                         data-logo_alignment="left">
+                    </div>
+                </div>
+                <button type="button" class="social-btn" onclick="toast('Microsoft sign-in is not connected yet.')">
+                    <svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" fill="#111"/><rect x="13" y="2" width="9" height="9" fill="#111"/><rect x="2" y="13" width="9" height="9" fill="#111"/><rect x="13" y="13" width="9" height="9" fill="#111"/></svg>
+                    Microsoft
+                </button>
+            </div>
+
+            <p class="auth-switch">Don't have an account? <a href="#" onclick="showAuthView('viewCreate'); return false;">Create account</a></p>
+        </div>
+
+        <!-- 2. FORGOT PASSWORD VIEW -->
+        <div class="auth-view hidden" id="viewForgot">
+            <h4>Forgot Password?</h4>
+            <p class="login-sub">Enter the email address associated with your account. We'll send you a link to reset your password.</p>
+
+            <div class="auth-label-row"><label for="forgotEmail">Email Address</label></div>
+            <div class="auth-input has-ic">
+                <svg class="in-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                <input type="email" id="forgotEmail" placeholder="name@gmail.com">
+            </div>
+
+            <button class="signin" type="button" style="margin-top: 20px;" onclick="sendResetLink()">Send reset link</button>
+
+            <a href="#" class="auth-back" onclick="showAuthView('viewSignIn'); return false;">‹ Back to sign in</a>
+            <p class="auth-note">We'll email you a secure link. The link may take a few minutes to arrive.</p>
+        </div>
+
+        <!-- 3. PASSWORD RESET SUCCESSFUL VIEW -->
+        <div class="auth-view center hidden" id="viewResetDone">
+            <div class="status-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </div>
+            <p class="status-kicker">Password updated</p>
+            <h4>Password reset successful</h4>
+            <p class="login-sub">Your password has been updated successfully. You can now sign in to Byte Me AI using your new password.</p>
+
+            <button class="signin" type="button" onclick="showAuthView('viewSignIn')">Back to sign in</button>
+            <p class="auth-note">For your security, you may need to sign in again on your other devices.</p>
+        </div>
+
+        <!-- 4. CREATE ACCOUNT VIEW -->
+        <div class="auth-view hidden" id="viewCreate">
+            <h4>Create your account</h4>
+            <p class="login-sub">Start using Byte Me AI with a few simple details.</p>
+
+            <div class="auth-label-row"><label for="regName">Full name</label></div>
+            <div class="auth-input"><input type="text" id="regName" placeholder="Enter your full name"></div>
+
+            <div class="auth-label-row"><label for="regEmail">Email address</label></div>
+            <div class="auth-input"><input type="email" id="regEmail" placeholder="you@example.com"></div>
+
+            <div class="auth-label-row"><label for="regPass">Password</label></div>
+            <div class="auth-input has-eye">
+                <input type="password" id="regPass" placeholder="Create a password">
+                <button type="button" class="eye" onclick="toggleAuthPass('regPass', this)" aria-label="Show password">
+                    <svg class="icon"><use href="#i-eye"/></svg>
+                </button>
+            </div>
+
+            <div class="auth-label-row"><label for="regConfirm">Confirm password</label></div>
+            <div class="auth-input has-eye">
+                <input type="password" id="regConfirm" placeholder="Re-enter your password">
+                <button type="button" class="eye" onclick="toggleAuthPass('regConfirm', this)" aria-label="Show password">
+                    <svg class="icon"><use href="#i-eye"/></svg>
+                </button>
+            </div>
+
+            <label class="auth-check">
+                <input type="checkbox" id="regAgree"> I agree to the Terms of Service and Privacy Policy.
+            </label>
+
+            <button class="signin" type="button" onclick="createAccount()">Create account</button>
+
+            <p class="auth-switch">Already have an account? <a href="#" onclick="showAuthView('viewSignIn'); return false;">Sign in</a></p>
+        </div>
+
+        <!-- 5. ACCOUNT CREATED VIEW -->
+        <div class="auth-view center hidden" id="viewCreated">
+            <div class="status-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </div>
+            <p class="status-kicker">Account created</p>
+            <h4>Welcome to Byte Me AI!</h4>
+            <p class="login-sub">Your account has been created successfully. You can now sign in and start using your personal AI workplace.</p>
+
+            <button class="signin" type="button" onclick="showAuthView('viewSignIn')">Go to sign in</button>
+            <p class="auth-note">Welcome aboard. We're glad you're here!</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- APP (after sign in) -->
+<div class="app hidden" id="dashboardPage">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <rect x="6" y="4" width="28" height="32" rx="9" fill="#2bb58c"/>
+                <rect x="6" y="4" width="28" height="32" rx="9" fill="url(#g1)"/>
+                <rect x="11" y="10" width="18" height="9" rx="4.5" fill="#123a33"/>
+                <circle cx="17" cy="14.5" r="1.7" fill="#7be3c3"/>
+                <circle cx="23" cy="14.5" r="1.7" fill="#7be3c3"/>
+                <rect x="13" y="23" width="14" height="8" rx="4" fill="#d9f6ec"/>
+                <circle cx="17" cy="27" r="1.2" fill="#123a33"/>
+                <circle cx="23" cy="27" r="1.2" fill="#123a33"/>
+                <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#3ed3a3"/>
+                        <stop offset="1" stop-color="#1b8f6e"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <span>Byte Me AI</span>
+        </div>
+
+        <p class="workspace-label">YOUR CREATIVE WORKSPACE</p>
+
+        <nav>
+            <a href="#" class="nav active" data-page="overview" onclick="showPage('overview'); return false;">
+                <svg class="icon"><use href="#i-home"/></svg>Overview
+            </a>
+            <a href="#" class="nav" data-page="assistant" onclick="showPage('assistant'); return false;">
+                <svg class="icon"><use href="#i-spark"/></svg>AI Assistant
+            </a>
+            <a href="#" class="nav" data-page="history" onclick="showPage('history'); return false;">
+                <svg class="icon"><use href="#i-history"/></svg>History
+            </a>
+            <div class="nav-divider"></div>
+            <a href="#" class="nav" data-page="settings" onclick="showPage('settings'); return false;">
+                <svg class="icon"><use href="#i-settings"/></svg>Settings
+            </a>
+        </nav>
+
+        <div class="user-card">
+            <span class="avatar">J</span>
+            <div class="user-card-text">
+                <strong class="u-name">Jowni</strong>
+                <small>Personal workspace</small>
+            </div>
+            <span class="dots">···</span>
+        </div>
+    </aside>
+
+    <!-- OVERVIEW PAGE -->
+    <main class="main" id="overview">
+        <div class="topbar">
+            <span class="crumbs">Workspace / Overview</span>
+            <span class="user-chip"><span class="avatar">J</span><span class="u-name">Jowni</span></span>
+        </div>
+
+        <h1><span id="greeting">Good Morning</span>, <span class="u-name">Jowni</span> 👋</h1>
+        <p class="sub">Your ideas have a home. What would you like to make happen today?</p>
+
+        <section class="hero">
+            <p class="hero-label">START WITH A THOUGHT</p>
+            <h2>What can I help you with?</h2>
+            <p class="hero-sub">Ask a question, share a draft, or tell me what you are planning.</p>
+            <div class="hero-input">
+                <input type="text" id="heroInput" placeholder="Message Byte Me AI...">
+                <button class="hero-send" onclick="sendFromOverview()" aria-label="Send">
+                    <svg class="icon"><use href="#i-up"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <h2 class="section-title">Explore what Byte Me AI can do</h2>
+        <div class="cards">
+            <div class="card" data-mode="writing">
+                <span class="card-icon c-green"><svg class="icon"><use href="#i-edit"/></svg></span>
+                <h3>Writing &amp; Editing</h3>
+                <p>Improve drafts, rewrite text, and find the right words.</p>
+            </div>
+            <div class="card" data-mode="planning">
+                <span class="card-icon c-sand"><svg class="icon"><use href="#i-plan"/></svg></span>
+                <h3>Planning &amp; Ideas</h3>
+                <p>Organize tasks, plan projects, and brainstorm ideas.</p>
+            </div>
+            <div class="card" data-mode="learning">
+                <span class="card-icon c-blue"><svg class="icon"><use href="#i-book"/></svg></span>
+                <h3>Learning Assistant</h3>
+                <p>Understand concepts with clear, guided explanations.</p>
+            </div>
+            <div class="card" data-mode="translation">
+                <span class="card-icon c-peach"><svg class="icon"><use href="#i-translate"/></svg></span>
+                <h3>Translation</h3>
+                <p>Translate naturally while preserving meaning and tone.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Recent conversations</h2>
+        <div class="recent" id="recentList"></div>
+    </main>
+
+    <!-- AI ASSISTANT PAGE -->
+    <main class="main hidden" id="assistant">
+        <div class="topbar">
+            <span class="crumbs">Workspace / AI Assistant</span>
+            <span class="user-chip"><span class="avatar">J</span><span class="u-name">Jowni</span></span>
+        </div>
+
+        <div class="title-row">
+            <div>
+                <h1>AI Assistant</h1>
+                <p class="sub">A focused space to think, create, learn, and solve.</p>
+            </div>
+            <button class="newchat" onclick="newChat()">+ New chat</button>
+        </div>
+
+        <div class="chat" id="chatLog"></div>
+
+        <div class="askbox">
+            <div class="attach-list hidden" id="attachList"></div>
+            <textarea id="chatInput" placeholder="Ask Byte Me AI anything. Start with a question or describe what you need." rows="3"></textarea>
+            <div class="ask-buttons">
+                <div class="attach-wrap">
+                    <button class="chip" type="button" onclick="toggleAttach(event)">+ Attach</button>
+                    <div class="attach-menu" id="attachMenu">
+                        <button type="button" onclick="pickFile('file')">
+                            <span class="menu-ic"><svg class="icon"><use href="#i-file"/></svg></span>
+                            <span><b>File</b><small>Upload documents and other files</small></span>
+                        </button>
+                        <button type="button" onclick="pickFile('photo')">
+                            <span class="menu-ic"><svg class="icon"><use href="#i-image"/></svg></span>
+                            <span><b>Photo</b><small>Upload an image</small></span>
+                        </button>
+                        <button type="button" onclick="pickFile('video')">
+                            <span class="menu-ic"><svg class="icon"><use href="#i-video"/></svg></span>
+                            <span><b>Video</b><small>Upload a video</small></span>
+                        </button>
+                    </div>
+                </div>
+                <button class="send" id="sendBtn" onclick="sendMessage()">Send ↗</button>
+            </div>
+        </div>
+        <input type="file" id="fileInput" class="hidden" multiple>
+    </main>
+
+    <!-- HISTORY PAGE -->
+    <main class="main hidden" id="history">
+        <div class="topbar">
+            <span class="crumbs">Workspace / History</span>
+            <span class="user-chip"><span class="avatar">J</span><span class="u-name">Jowni</span></span>
+        </div>
+
+        <h1>Conversation history</h1>
+        <p class="sub">Find and continue your previous conversations.</p>
+
+        <div class="history-tools">
+            <div class="search-wrap">
+                <label class="search">
+                    <svg class="icon"><use href="#i-search"/></svg>
+                    <input type="text" id="historySearch" placeholder="Search conversations" autocomplete="off">
+                </label>
+                <div class="suggest" id="suggest"></div>
+            </div>
+        </div>
+
+        <div id="historyList"></div>
+    </main>
+
+    <!-- SETTINGS PAGE -->
+    <main class="main hidden" id="settings">
+        <div class="topbar">
+            <span class="crumbs">Workspace / Settings</span>
+            <span class="user-chip"><span class="avatar">J</span><span class="u-name">Jowni</span></span>
+        </div>
+
+        <h1>Settings</h1>
+        <p class="sub">Manage your account and preferences</p>
+
+        <p class="group-label big-gap">ACCOUNT</p>
+        <div class="panel account">
+            <span class="avatar big">J</span>
+
+            <!-- normal view -->
+            <div class="account-text" id="accountView">
+                <strong class="u-fullname">Jowni</strong>
+                <p>Update your personal account details.</p>
+                <b>Email address</b>
+                <span class="u-email">guest123@example.com</span>
+            </div>
+            <a href="#" class="link-green" id="editLink" onclick="openEdit(); return false;">Edit profile</a>
+
+            <!-- edit view -->
+            <div class="account-edit hidden" id="accountEdit">
+                <label class="field-label" for="pName">Full name</label>
+                <div class="field"><input type="text" id="pName" autocomplete="off"></div>
+
+                <label class="field-label" for="pEmail">Email address</label>
+                <div class="field"><input type="email" id="pEmail" autocomplete="off"></div>
+
+                <label class="field-label" for="pPass">Password</label>
+                <div class="field">
+                    <input type="password" id="pPass" placeholder="Leave blank to keep it" autocomplete="new-password">
+                    <button type="button" class="eye" id="eyeBtn" onclick="togglePassword()" aria-label="Show password">
+                        <svg class="icon"><use href="#i-eye"/></svg>
+                    </button>
+                </div>
+
+                <div class="edit-actions">
+                    <button class="save" type="button" onclick="saveProfile()">Save changes</button>
+                    <button class="cancel" type="button" onclick="closeEdit()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="group-label big-gap">PREFERENCES</p>
+        <div class="panel prefs">
+            <div class="pref">
+                <div><strong>Response language</strong><small>Choose your default AI response language.</small></div>
+                <div class="dropdown">
+                    <button class="link-select" id="langBtn" type="button" onclick="toggleLang(event)">
+                        <span id="langLabel">Auto detect</span><svg class="icon tiny"><use href="#i-down"/></svg>
+                    </button>
+                    <div class="menu" id="langMenu"></div>
+                </div>
+            </div>
+            <div class="pref">
+                <div><strong>Appearance</strong><small>Choose how Byte Me AI looks on your device.</small></div>
+                <div class="seg" id="themeSeg">
+                    <button type="button" data-theme="light">Light</button>
+                    <button type="button" data-theme="dark">Dark</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="signout" onclick="signOut()">Sign out</button>
+    </main>
+
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+    const API = location.protocol === 'file:' ? 'http://localhost:3000' : location.origin;
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    };
+
+    const MODES = {
+        writing: 'Writing & Editing',
+        planning: 'Planning & Ideas',
+        learning: 'Learning Assistant',
+        translation: 'Translation'
+    };
+    const LANGS = {
+        auto: ['Auto detect', 'Match the conversation language'],
+        id: ['Indonesian', 'Bahasa Indonesia'],
+        en: ['English', 'English']
+    };
+
+    /* ---------- saving things in the browser ---------- */
+    // keys that start with "_" (like attached file data) are never saved
+    function load(key, fallback) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+        catch (e) { return fallback; }
+    }
+
+let storageWarned = false;
+function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value, (k, v) => k.startsWith('_') ? undefined : v)); }
+    catch (e) {
+        if (!storageWarned) { storageWarned = true; toast('Browser storage is full or blocked, so your chats may not be saved.'); }
+    }
+
+    }
+
+    /* ---------- app state ---------- */
+    let profile = load('byteme_profile', { name: 'Jowni', email: 'guest123@example.com' });
+    let settings = Object.assign({ lang: 'auto', theme: 'dark' }, load('byteme_settings', {}));
+    let conversations = load('byteme_convs', null);
+    let currentId = null;      // the conversation shown in the assistant page
+    let currentMode = 'learning';
+    let pending = [];          // files waiting to be sent with the next message
+    let busy = false;
+    let busyConvId = null;
+
+    // first run: a few sample conversations so History isn't empty
+    function seedConversations() {
+        const t = (daysAgo, h, m) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(h, m, 0, 0); return d.getTime(); };
+        const mk = (id, title, mode, ts, q, a) => ({ id, title, mode, updated: ts, messages: [{ role: 'user', text: q }, { role: 'model', text: a }] });
+        return [
+            mk('s1', 'How to prepare for a presentation', 'writing', t(0, 10, 42),
+                'How to prepare for a presentation',
+                'Pick one main message, then build three supporting points around it. Keep slides short, practice out loud twice, and time yourself. Arrive early to test the screen. And bring snacks, obviously.'),
+            mk('s2', 'Explain conditional sentences', 'learning', t(1, 16, 20),
+                'Explain conditional sentences',
+                'Conditionals talk about "if" situations. Zero: facts (If you heat ice, it melts). First: real future (If it rains, I will stay home). Second: unlikely present (If I won the lottery, I would buy a farm). Third: past regrets (If I had studied, I would have passed).'),
+            mk('s3', 'Ideas for a student project', 'planning', t(3, 14, 5),
+                'Ideas for a student project',
+                'Try a campus food-waste tracker, a study-group matching app, or a short documentary about a local small business. Pick the one that excites you most, because you will live with it for weeks.'),
+            mk('s4', 'Translate a short email to English', 'translation', t(5, 9, 30),
+                'Translate to English: Selamat pagi, Pak. Saya ingin menanyakan jadwal rapat minggu depan.',
+                "Good morning, sir. I would like to ask about the schedule for next week's meeting.")
+        ];
+    }
+    if (!conversations) { conversations = seedConversations(); save('byteme_convs', conversations); }
+
+    const getConv = id => conversations.find(c => c.id === id) || null;
+    const saveConvs = () => save('byteme_convs', conversations);
+
+    /* ---------- small helpers ---------- */
+    let toastTimer;
+    function toast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function dayDiff(ts) {
+        const a = new Date(); a.setHours(0, 0, 0, 0);
+        const b = new Date(ts); b.setHours(0, 0, 0, 0);
+        return Math.round((a - b) / 86400000);
+    }
+    function groupOf(ts) { const d = dayDiff(ts); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : 'Earlier'; }
+    function dateLabel(ts) { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    function whenLabel(ts) {
+        const g = groupOf(ts);
+        return g === 'Today' ? new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+             : g === 'Yesterday' ? 'Yesterday' : dateLabel(ts);
+    }
+
+    /* ---------- login / logout ---------- */
+    const isSignedIn = () => localStorage.getItem('byteme_signedin') === '1' || sessionStorage.getItem('byteme_signedin') === '1';
+
+    function nameFromEmail(email) {
+        const part = email.split('@')[0].split(/[._-]/)[0] || 'Guest';
+        return part.charAt(0).toUpperCase() + part.slice(1);
+    }
+
+    function isLoginValid() {
+        const email = $('loginEmail').value.trim();
+        const pass = $('loginPass').value;
+        return /^\S+@\S+\.\S+$/.test(email) && pass.length >= 8;
+    }
+
+    function updateSignInBtn() {
+        const btn = $('signInBtn');
+        if (btn) btn.disabled = !isLoginValid();
+    }
+
+     /* ---------- saved accounts (browser-only) ---------- */
+    const getAccounts = () => load('byteme_accounts', []);
+    const saveAccounts = list => save('byteme_accounts', list);
+
+    function createAccount() {
+        const name = $('regName').value.trim();
+        const email = $('regEmail').value.trim().toLowerCase();
+        const pass = $('regPass').value;
+        const confirmPass = $('regConfirm').value;
+
+        if (!name) { toast('Enter your full name.'); return; }
+        if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Enter a valid email address.'); return; }
+        if (pass.length < 8) { toast('Password must be at least 8 characters.'); return; }
+        if (pass !== confirmPass) { toast('Passwords do not match.'); return; }
+        if (!$('regAgree').checked) { toast('Please agree to the Terms and Privacy Policy.'); return; }
+
+        const accounts = getAccounts();
+        if (accounts.some(a => a.email === email)) {
+            toast('An account with this email already exists. Please sign in.');
+            return;
+        }
+
+        // Save the new account so it can be used to log in later
+        accounts.push({ name, email, pass });
+        saveAccounts(accounts);
+
+        // Pre-fill the login email for convenience
+        $('loginEmail').value = email;
+        $('loginPass').value = '';
+        updateSignInBtn();
+        showAuthView('viewCreated');
+    }
+
+    function signIn() {
+        if (!isLoginValid()) {
+            toast('Enter a valid email address and password (min. 8 characters).');
+            return;
+        }
+
+        const email = $('loginEmail').value.trim().toLowerCase();
+        const pass = $('loginPass').value;
+        const account = getAccounts().find(a => a.email === email);
+
+        if (!account) {
+            toast('No account found with this email. Please create an account first.');
+            return;
+        }
+        if (account.pass !== pass) {
+            toast('Incorrect password.');
+            return;
+        }
+
+        profile = { name: account.name, email: account.email };
+        save('byteme_profile', profile);
+        applyProfile();
+
+        (($('keepSigned').checked) ? localStorage : sessionStorage).setItem('byteme_signedin', '1');
+        showDashboard();
+        toast('Welcome back, ' + account.name + '!');
+    }
+
+
+    // Listen for typing in both inputs to enable/disable the button live
+    $('loginEmail').addEventListener('input', updateSignInBtn);
+    $('loginPass').addEventListener('input', updateSignInBtn);
+    updateSignInBtn();
+
+
+        function handleGoogleSignIn(response) {
+        // Decode the JWT token returned by Google to get name & email
+        const base64Url = response.credential.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const user = JSON.parse(window.atob(base64));
+
+        // Update the app's profile with the Google account info
+        profile = {
+            name: user.name || user.given_name || 'Guest',
+            email: user.email || ''
+        };
+        save('byteme_profile', profile);
+        applyProfile();
+
+        // Respect the "Keep me signed in" checkbox and enter the dashboard
+        (($('keepSigned').checked) ? localStorage : sessionStorage).setItem('byteme_signedin', '1');
+        showDashboard();
+        toast('Signed in as ' + profile.name);
+    }
+
+    function showAuthView(id) {
+        document.querySelectorAll('.auth-view').forEach(v => v.classList.add('hidden'));
+        $(id).classList.remove('hidden');
+    }
+
+    function toggleAuthPass(inputId, btn) {
+        const input = $(inputId);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = '<svg class="icon"><use href="#' + (show ? 'i-eyeoff' : 'i-eye') + '"/></svg>';
+    }
+
+    function sendResetLink() {
+        const email = $('forgotEmail').value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Enter a valid email address.'); return; }
+        toast('Reset link sent to ' + email);
+        showAuthView('viewResetDone');
+    }
+
+    function createAccount() {
+        const name = $('regName').value.trim();
+        const email = $('regEmail').value.trim();
+        const pass = $('regPass').value;
+        const confirmPass = $('regConfirm').value;
+        if (!name) { toast('Enter your full name.'); return; }
+        if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Enter a valid email address.'); return; }
+        if (pass.length < 8) { toast('Password must be at least 8 characters.'); return; }
+        if (pass !== confirmPass) { toast('Passwords do not match.'); return; }
+        if (!$('regAgree').checked) { toast('Please agree to the Terms and Privacy Policy.'); return; }
+
+        profile = { name, email };
+        save('byteme_profile', profile);
+        applyProfile();
+        $('loginEmail').value = email;
+        showAuthView('viewCreated');
+    }
+
+
+    function signOut() {
+        localStorage.removeItem('byteme_signedin');
+        sessionStorage.removeItem('byteme_signedin');
+        currentId = null;
+        clearPending();
+        closeMenus();
+        closeEdit();
+        $('loginPass').value = '';
+        $('dashboardPage').classList.add('hidden');
+        $('loginPage').classList.remove('hidden');
+    }
+
+    function showDashboard() {
+        $('loginPage').classList.add('hidden');
+        $('dashboardPage').classList.remove('hidden');
+        showPage('overview');
+    }
+
+    function showPage(name) {
+        closeMenus();
+        document.querySelectorAll('.main').forEach(p => p.classList.add('hidden'));
+        $(name).classList.remove('hidden');
+        document.querySelectorAll('.sidebar .nav').forEach(a => {
+            a.classList.toggle('active', a.dataset.page === name);
+        });
+        if (name === 'overview') renderRecent();
+        if (name === 'history') renderHistory();
+        if (name === 'assistant') renderChat();
+    }
+
+    /* ---------- profile ---------- */
+    function applyProfile() {
+        const first = profile.name.trim().split(/\s+/)[0] || 'Guest';
+        document.querySelectorAll('.u-name').forEach(e => e.textContent = first);
+        document.querySelectorAll('.u-fullname').forEach(e => e.textContent = profile.name);
+        document.querySelectorAll('.u-email').forEach(e => e.textContent = profile.email);
+        document.querySelectorAll('.avatar').forEach(a => a.textContent = first.charAt(0).toUpperCase());
+    }
+
+    function openEdit() {
+        $('pName').value = profile.name;
+        $('pEmail').value = profile.email;
+        $('pPass').value = '';
+        setPasswordVisible(false);
+        $('accountView').classList.add('hidden');
+        $('editLink').classList.add('hidden');
+        $('accountEdit').classList.remove('hidden');
+        $('pName').focus();
+    }
+
+    function closeEdit() {
+        $('accountEdit').classList.add('hidden');
+        $('accountView').classList.remove('hidden');
+        $('editLink').classList.remove('hidden');
+    }
+
+    function setPasswordVisible(show) {
+        $('pPass').type = show ? 'text' : 'password';
+        $('eyeBtn').innerHTML = '<svg class="icon"><use href="#' + (show ? 'i-eyeoff' : 'i-eye') + '"/></svg>';
+        $('eyeBtn').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+    function togglePassword() { setPasswordVisible($('pPass').type === 'password'); }
+
+    function saveProfile() {
+        const name = $('pName').value.trim();
+        const email = $('pEmail').value.trim();
+        const pass = $('pPass').value;
+        if (!name) { toast('Full name can\'t be empty.'); return; }
+        if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Enter a valid email address.'); return; }
+        if (pass && pass.length < 8) { toast('Password must be at least 8 characters.'); return; }
+
+        profile = { name, email };
+        save('byteme_profile', profile);
+        applyProfile();
+        closeEdit();
+        // there is no account server yet, so passwords are deliberately not stored
+        toast(pass ? 'Profile saved. Passwords aren\'t stored until real accounts exist.' : 'Profile saved.');
+    }
+
+    /* ---------- settings: language + theme ---------- */
+    function renderLangMenu() {
+        $('langMenu').innerHTML = Object.entries(LANGS).map(([key, [name, sub]]) =>
+            '<button type="button" class="opt' + (key === settings.lang ? ' selected' : '') + '" data-lang="' + key + '">' +
+            '<span><b>' + name + '</b><small>' + sub + '</small></span>' +
+            (key === settings.lang ? '<svg class="icon"><use href="#i-check"/></svg>' : '') +
+            '</button>'
+        ).join('');
+        $('langLabel').textContent = LANGS[settings.lang][0];
+    }
+
+    function toggleLang(e) {
+        e.stopPropagation();
+        const open = !$('langMenu').classList.contains('open');
+        closeMenus();
+        $('langMenu').classList.toggle('open', open);
+        $('langBtn').classList.toggle('open', open);
+    }
+
+    $('langMenu').addEventListener('click', e => {
+        const opt = e.target.closest('[data-lang]');
+        if (!opt) return;
+        settings.lang = opt.dataset.lang;
+        save('byteme_settings', settings);
+        renderLangMenu();
+        closeMenus();
+        toast('Response language: ' + LANGS[settings.lang][0]);
+    });
+
+    function applyTheme() {
+        document.documentElement.classList.toggle('light', settings.theme === 'light');
+        document.querySelectorAll('#themeSeg button').forEach(b => {
+            b.classList.toggle('active', b.dataset.theme === settings.theme);
+        });
+    }
+    $('themeSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-theme]');
+        if (!b) return;
+        settings.theme = b.dataset.theme;
+        save('byteme_settings', settings);
+        applyTheme();
+    });
+
+    /* ---------- popups ---------- */
+    function closeMenus() {
+        $('attachMenu').classList.remove('open');
+        $('langMenu').classList.remove('open');
+        $('langBtn').classList.remove('open');
+        $('suggest').classList.remove('open');
+    }
+        // attach the Profile / Logout dropdown to every topbar user chip
+    document.querySelectorAll('.topbar .user-chip').forEach(chip => {
+        chip.insertAdjacentHTML('beforeend',
+            '<svg class="icon chev"><use href="#i-down"/></svg>' +
+            '<div class="user-menu">' +
+                '<button type="button" data-action="profile"><svg class="icon"><use href="#i-user"/></svg>Profile</button>' +
+                '<button type="button" class="logout-item" data-action="logout"><svg class="icon"><use href="#i-logout"/></svg>Logout</button>' +
+            '</div>'
+        );
+
+        chip.addEventListener('click', e => {
+            const actionBtn = e.target.closest('[data-action]');
+            if (actionBtn) {
+                e.stopPropagation();
+                closeUserMenus();
+                if (actionBtn.dataset.action === 'profile') showPage('settings');
+                if (actionBtn.dataset.action === 'logout') signOut();
+                return;
+            }
+            e.stopPropagation();
+            const menu = chip.querySelector('.user-menu');
+            const isOpen = !menu.classList.contains('open');
+            closeMenus();
+            closeUserMenus();
+            menu.classList.toggle('open', isOpen);
+            chip.classList.toggle('open', isOpen);
+        });
+    });
+
+    function closeUserMenus() {
+        document.querySelectorAll('.user-menu.open').forEach(m => m.classList.remove('open'));
+        document.querySelectorAll('.user-chip.open').forEach(c => c.classList.remove('open'));
+    }
+
+    document.addEventListener('click', closeUserMenus);
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.attach-wrap') && !e.target.closest('.dropdown') && !e.target.closest('.search-wrap')) closeMenus();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+
+    /* ---------- attachments ---------- */
+    const FILE_LIMIT = 10 * 1024 * 1024;   // per file
+    const TOTAL_LIMIT = 14 * 1024 * 1024;  // per message (the request has to stay under ~20 MB)
+
+    function toggleAttach(e) {
+        e.stopPropagation();
+        const open = !$('attachMenu').classList.contains('open');
+        closeMenus();
+        $('attachMenu').classList.toggle('open', open);
+    }
+
+    function pickFile(kind) {
+        const input = $('fileInput');
+        input.accept = { file: '.pdf,.txt,.md,.csv,.json,.html', photo: 'image/*', video: 'video/*' }[kind];
+        input.value = '';
+        closeMenus();
+        input.click();
+    }
+
+    $('fileInput').addEventListener('change', async e => {
+        for (const f of e.target.files) await addAttachment(f);
+    });
+
+    function toBase64(file) {
+        return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result).split(',')[1]);
+            r.onerror = () => reject(new Error('Could not read ' + file.name));
+            r.readAsDataURL(file);
+        });
+    }
+
+    async function addAttachment(f) {
+        const used = pending.reduce((s, a) => s + a.size, 0);
+        if (f.size > FILE_LIMIT) { toast(f.name + ' is over 10 MB.'); return; }
+        if (used + f.size > TOTAL_LIMIT) { toast('Too much attached. Send these first, then add more.'); return; }
+        try {
+            const mime = f.type === 'application/pdf' || f.type.startsWith('image/') || f.type.startsWith('video/')
+                ? f.type : 'text/plain';
+            pending.push({
+                name: f.name, mime, size: f.size,
+                data: await toBase64(f),
+                preview: f.type.startsWith('image/') ? URL.createObjectURL(f) : null
+            });
+            renderPending();
+        } catch (err) { toast(err.message); }
+    }
+
+    function renderPending() {
+        const box = $('attachList');
+        box.innerHTML = '';
+        box.classList.toggle('hidden', !pending.length);
+        pending.forEach((a, i) => {
+            const chip = el('div', 'att');
+            if (a.preview) {
+                const img = el('img'); img.src = a.preview; img.alt = '';
+                chip.append(img);
+            } else {
+                const ic = el('span', 'att-ic');
+                ic.innerHTML = '<svg class="icon"><use href="#' + (a.mime.startsWith('video/') ? 'i-video' : 'i-file') + '"/></svg>';
+                chip.append(ic);
+            }
+            chip.append(el('span', 'name', a.name));
+            const x = el('button');
+            x.type = 'button';
+            x.setAttribute('aria-label', 'Remove ' + a.name);
+            x.innerHTML = '<svg class="icon"><use href="#i-x"/></svg>';
+            x.onclick = () => {
+                if (a.preview) URL.revokeObjectURL(a.preview);
+                pending.splice(i, 1);
+                renderPending();
+            };
+            chip.append(x);
+            box.append(chip);
+        });
+    }
+
+    function clearPending() {
+        pending.forEach(a => a.preview && URL.revokeObjectURL(a.preview));
+        pending = [];
+        renderPending();
+    }
+
+    /* ---------- chat ---------- */
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        return new Promise(resolve => {
+            const ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) { }
+            ta.remove(); resolve();
+        });
+    }
+
+    function userNode(m) {
+        const msg = el('div', 'msg user');
+        const bubble = el('div', 'bubble', m.text || '');
+        if (m.files && m.files.length) bubble.append(el('span', 'files', '📎 ' + m.files.join(', ')));
+        msg.append(bubble);
+        return msg;
+    }
+
+    function aiNode(text, mode, opts = {}) {
+        const msg = el('div', 'msg ai');
+        const card = el('div', 'ai-card');
+        card.append(el('p', 'ai-label', 'BYTE ME AI · ' + MODES[mode].toUpperCase()));
+        card.append(el('p', 'ai-body' + (opts.error ? ' error' : ''), text));
+
+        if (opts.actions) {
+            const actions = el('div', 'ai-actions');
+            if (opts.actions === 'full') {
+                const copy = el('span', null, 'Copy');
+                copy.onclick = () => copyText(text).then(() => {
+                    copy.textContent = 'Copied';
+                    setTimeout(() => copy.textContent = 'Copy', 1500);
+                });
+                const helpful = el('span', null, 'Helpful');
+                helpful.onclick = () => helpful.classList.toggle('on');
+                actions.append(copy, helpful);
+            }
+            if (opts.onRegen) {
+                const regen = el('span', null, opts.actions === 'retry' ? 'Retry' : 'Regenerate');
+                regen.onclick = opts.onRegen;
+                actions.append(regen);
+            }
+            card.append(actions);
+        }
+        msg.append(card);
+        return msg;
+    }
+
+    function renderChat() {
+        const log = $('chatLog');
+        log.innerHTML = '';
+        const conv = getConv(currentId);
+
+        if (!conv || !conv.messages.length) {
+            const box = el('div', 'empty');
+            box.append(el('h3', null, 'What are we working on?'));
+            box.append(el('p', null, 'Ask a question, share a draft, or attach a file. Choose a mode to set the focus.'));
+            const row = el('div', 'mode-row');
+            Object.entries(MODES).forEach(([key, name]) => {
+                const b = el('button', 'mode-chip' + (key === currentMode ? ' active' : ''), name);
+                b.type = 'button';
+                b.onclick = () => { currentMode = key; renderChat(); };
+                row.append(b);
+            });
+            box.append(row);
+            log.append(box);
+            return;
+        }
+
+        const last = conv.messages.length - 1;
+        conv.messages.forEach((m, i) => {
+            if (m.role === 'user') log.append(userNode(m));
+            else log.append(aiNode(m.text, conv.mode, {
+                actions: 'full',
+                onRegen: (i === last && !busy) ? () => regenerate(conv) : null
+            }));
+        });
+
+        if (busy && busyConvId === conv.id) {
+            log.append(aiNode('Thinking...', conv.mode));
+        } else if (conv._error) {
+            log.append(aiNode(conv._error, conv.mode, { error: true, actions: 'retry', onRegen: () => askAI(conv) }));
+        }
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function newChat(mode) {
+        if (mode) currentMode = mode;
+        currentId = null;
+        clearPending();
+        $('chatInput').value = '';
+        showPage('assistant');
+        $('chatInput').focus();
+    }
+
+    function openConversation(id) {
+        const conv = getConv(id);
+        if (!conv) return;
+        currentId = id;
+        currentMode = conv.mode;
+        clearPending();
+        showPage('assistant');
+    }
+
+    async function sendMessage(text) {
+        if (busy) return;
+        const input = $('chatInput');
+        const msg = (typeof text === 'string' ? text : input.value).trim();
+        if (!msg && !pending.length) return;
+
+        let conv = getConv(currentId);
+        if (!conv) {
+            conv = { id: 'c' + Date.now(), title: '', mode: currentMode, updated: Date.now(), messages: [] };
+            conversations.unshift(conv);
+            currentId = conv.id;
+        }
+
+        const files = pending;
+        pending = [];
+        renderPending();
+        input.value = '';
+
+        conv.messages.push({ role: 'user', text: msg, files: files.map(f => f.name), _att: files });
+        if (!conv.title) conv.title = (msg || files[0].name).slice(0, 48);
+        conv.updated = Date.now();
+        conv._error = null;
+        saveConvs();
+        await askAI(conv);
+    }
+
+    async function askAI(conv) {
+        busy = true;
+        busyConvId = conv.id;
+        conv._error = null;
+        $('sendBtn').disabled = true;
+        if (currentId === conv.id) renderChat();
+
+        try {
+            // only the newest message with files keeps its file data, so old files do not pile up in every request
+        let lastAttIndex = -1;
+         conv.messages.forEach((m, i) => { if (m._att && m._att.length) lastAttIndex = i; });
+            const res = await fetch(API + '/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    language: settings.lang,
+                    mode: conv.mode,
+                    messages: conv.messages.map((m, i) => ({
+                        role: m.role,
+                        text: m.text || (m.files && m.files.length ? '(attached: ' + m.files.join(', ') + ')' : ''),
+                        attachments: (i === lastAttIndex ? (m._att || []) : []).map(a => ({ name: a.name, mime: a.mime, data: a.data }))
+                    }))
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Something went wrong');
+            conv.messages.push({ role: 'model', text: data.reply });
+            conv.updated = Date.now();
+            saveConvs();
+        } catch (err) {
+            conv._error = 'Could not get a reply: ' + err.message +
+                ' (is the server running? Run: python server.py, then open http://localhost:3000)';
+        } finally {
+            busy = false;
+            busyConvId = null;
+            $('sendBtn').disabled = false;
+        }
+        if (currentId === conv.id && !$('assistant').classList.contains('hidden')) renderChat();
+    }
+
+    function regenerate(conv) {
+        if (busy) return;
+        if (conv.messages.length && conv.messages[conv.messages.length - 1].role === 'model') conv.messages.pop();
+        askAI(conv);
+    }
+
+    function sendFromOverview() {
+        const input = $('heroInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+        input.value = '';
+        newChat();
+        sendMessage(msg);
+    }
+
+    /* ---------- overview: recent + mode cards ---------- */
+    function recentLabel(ts) {
+        const g = groupOf(ts);
+        return g === 'Earlier' ? dateLabel(ts) : g;
+    }
+
+    function renderRecent() {
+        const box = $('recentList');
+        box.innerHTML = '';
+        const list = [...conversations].sort((a, b) => b.updated - a.updated).slice(0, 4);
+        if (!list.length) { box.append(el('p', 'empty-note', 'No conversations yet. Ask something above to get started.')); return; }
+        list.forEach((c, i) => {
+            const row = el('div');
+            row.append(el('span', i === 0 ? 'strong' : null, c.title), el('small', null, recentLabel(c.updated)));
+            row.onclick = () => openConversation(c.id);
+            box.append(row);
+        });
+    }
+
+    document.querySelectorAll('.card[data-mode]').forEach(c => {
+        c.addEventListener('click', () => newChat(c.dataset.mode));
+    });
+
+    /* ---------- history ---------- */
+    function renderHistory() {
+        const q = $('historySearch').value.trim().toLowerCase();
+        const wrap = $('historyList');
+        wrap.innerHTML = '';
+
+        const list = conversations
+            .filter(c => !q || c.title.toLowerCase().includes(q) || MODES[c.mode].toLowerCase().includes(q))
+            .sort((a, b) => b.updated - a.updated);
+
+        if (!list.length) {
+            const card = el('div', 'history-list');
+            card.append(el('p', 'empty-note', q ? 'No conversations match "' + q + '".' : 'No conversations yet.'));
+            wrap.append(card);
+            return;
+        }
+
+        ['Today', 'Yesterday', 'Earlier'].forEach(group => {
+            const items = list.filter(c => groupOf(c.updated) === group);
+            if (!items.length) return;
+            const card = el('div', 'history-list');
+            card.append(el('p', 'group-label', group.toUpperCase()));
+            items.forEach(c => {
+                const row = el('div', 'history-item');
+                const left = el('div');
+                left.append(el('strong', null, c.title), el('small', null, MODES[c.mode]));
+                const meta = el('span', 'meta');
+                meta.append(whenLabel(c.updated));
+                const del = el('button', 'dots-btn', '···');
+                del.type = 'button';
+                del.title = 'Delete conversation';
+                del.onclick = e => {
+                    e.stopPropagation();
+                    if (!confirm('Delete "' + c.title + '"?')) return;
+                    conversations = conversations.filter(x => x.id !== c.id);
+                    if (currentId === c.id) currentId = null;
+                    saveConvs();
+                    renderHistory();
+                };
+                meta.append(del);
+                row.append(left, meta);
+                row.onclick = () => openConversation(c.id);
+                card.append(row);
+            });
+            wrap.append(card);
+        });
+    }
+
+    // recent searches dropdown (shows the latest conversations while the box is empty)
+    function renderSuggest() {
+        const box = $('suggest');
+        box.innerHTML = '';
+        const recent = [...conversations].sort((a, b) => b.updated - a.updated).slice(0, 3);
+        if ($('historySearch').value.trim() || !recent.length) { box.classList.remove('open'); return; }
+        recent.forEach(c => {
+            const b = el('button');
+            b.type = 'button';
+            b.innerHTML = '<svg class="icon"><use href="#i-history"/></svg>';
+            b.append(el('span', null, c.title));
+            // mousedown so it fires before the input loses focus
+            b.addEventListener('mousedown', e => { e.preventDefault(); box.classList.remove('open'); openConversation(c.id); });
+            box.append(b);
+        });
+        box.classList.add('open');
+    }
+
+    $('historySearch').addEventListener('focus', renderSuggest);
+    $('historySearch').addEventListener('input', () => { renderSuggest(); renderHistory(); });
+    $('historySearch').addEventListener('blur', () => setTimeout(() => $('suggest').classList.remove('open'), 120));
+
+    /* ---------- keyboard ---------- */
+    // Enter sends (Shift+Enter makes a new line)
+    $('chatInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+    $('heroInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendFromOverview();
+    });
+    ['loginEmail', 'loginPass'].forEach(id => {
+        $(id).addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+    });
+    ['pName', 'pEmail', 'pPass'].forEach(id => {
+        $(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveProfile(); });
+    });
+
+    /* ---------- start up ---------- */
+    // how the AI greets you at overview (depends on the time of the day)
+    (function () {
+        const h = new Date().getHours();
+        $('greeting').textContent = h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening';
+    })();
+
+    applyTheme();
+    renderLangMenu();
+    applyProfile();
+    if (isSignedIn()) showDashboard();
+</script>
+
+</body>
+</html>
