@@ -158,6 +158,25 @@
             <p class="auth-note">We'll email you a secure link. The link may take a few minutes to arrive.</p>
         </div>
 
+        <!-- FORGOT: EMAIL SENT -->
+        <div class="auth-view center hidden" id="viewForgotSent">
+            <p class="status-kicker">Check your email</p>
+            <h4>Reset link sent</h4>
+            <p class="login-sub">If an account exists for that email, a reset link is on its way. It works for 1 hour.</p>
+            <button class="signin" type="button" onclick="showAuthView('viewSignIn')">Back to sign in</button>
+        </div>
+
+        <!-- CHOOSE NEW PASSWORD (opened from the emailed link) -->
+        <div class="auth-view hidden" id="viewNewPass">
+            <h4>Choose a new password</h4>
+            <p class="login-sub">Enter a new password for your Byte Me AI account.</p>
+            <div class="auth-label-row"><label for="newPass">New password</label></div>
+            <div class="auth-input"><input type="password" id="newPass" placeholder="At least 8 characters"></div>
+            <div class="auth-label-row"><label for="newPassConfirm">Confirm password</label></div>
+            <div class="auth-input"><input type="password" id="newPassConfirm" placeholder="Re-enter your password"></div>
+            <button class="signin" type="button" style="margin-top: 20px;" onclick="submitNewPassword()">Reset password</button>
+        </div>
+
         <!-- 3. PASSWORD RESET SUCCESSFUL VIEW -->
         <div class="auth-view center hidden" id="viewResetDone">
             <div class="status-badge">
@@ -564,7 +583,30 @@ function save(key, value) {
     }
 
     /* ---------- login / logout ---------- */
-    const isSignedIn = () => localStorage.getItem('byteme_signedin') === '1' || sessionStorage.getItem('byteme_signedin') === '1';
+    // real accounts live on the server (cookie session); this only remembers "we think we're signed in"
+    let signedIn = false;
+    const isSignedIn = () => signedIn;
+
+    async function api(path, body, method) {
+        const res = await fetch(API + path, {
+            method: method || 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: method === 'GET' ? undefined : JSON.stringify(body || {})
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok) { const err = new Error(data.error || 'Something went wrong'); err.status = res.status; throw err; }
+        return data;
+    }
+
+    function enterApp(user) {
+        profile = { name: user.name, email: user.email };
+        save('byteme_profile', profile);
+        applyProfile();
+        signedIn = true;
+        showDashboard();
+    }
 
     function nameFromEmail(email) {
         const part = email.split('@')[0].split(/[._-]/)[0] || 'Guest';
@@ -582,11 +624,8 @@ function save(key, value) {
         if (btn) btn.disabled = !isLoginValid();
     }
 
-     /* ---------- saved accounts (browser-only) ---------- */
-    const getAccounts = () => load('byteme_accounts', []);
-    const saveAccounts = list => save('byteme_accounts', list);
-
-    function createAccount() {
+     /* ---------- accounts (real, stored on the server) ---------- */
+    async function createAccount() {
         const name = $('regName').value.trim();
         const email = $('regEmail').value.trim().toLowerCase();
         const pass = $('regPass').value;
@@ -598,49 +637,28 @@ function save(key, value) {
         if (pass !== confirmPass) { toast('Passwords do not match.'); return; }
         if (!$('regAgree').checked) { toast('Please agree to the Terms and Privacy Policy.'); return; }
 
-        const accounts = getAccounts();
-        if (accounts.some(a => a.email === email)) {
-            toast('An account with this email already exists. Please sign in.');
-            return;
-        }
+        try {
+            await api('/api/register', { name, email, password: pass });
+        } catch (err) { toast(err.message); return; }
 
-        // Save the new account so it can be used to log in later
-        accounts.push({ name, email, pass });
-        saveAccounts(accounts);
-
-        // Pre-fill the login email for convenience
         $('loginEmail').value = email;
         $('loginPass').value = '';
         updateSignInBtn();
         showAuthView('viewCreated');
     }
 
-    function signIn() {
+    async function signIn() {
         if (!isLoginValid()) {
             toast('Enter a valid email address and password (min. 8 characters).');
             return;
         }
-
         const email = $('loginEmail').value.trim().toLowerCase();
         const pass = $('loginPass').value;
-        const account = getAccounts().find(a => a.email === email);
-
-        if (!account) {
-            toast('No account found with this email. Please create an account first.');
-            return;
-        }
-        if (account.pass !== pass) {
-            toast('Incorrect password.');
-            return;
-        }
-
-        profile = { name: account.name, email: account.email };
-        save('byteme_profile', profile);
-        applyProfile();
-
-        (($('keepSigned').checked) ? localStorage : sessionStorage).setItem('byteme_signedin', '1');
-        showDashboard();
-        toast('Welcome back, ' + account.name + '!');
+        try {
+            const data = await api('/api/login', { email, password: pass, remember: $('keepSigned').checked });
+            enterApp(data.user);
+            toast('Welcome back, ' + data.user.name + '!');
+        } catch (err) { toast(err.message); }
     }
 
 
@@ -650,24 +668,13 @@ function save(key, value) {
     updateSignInBtn();
 
 
-        function handleGoogleSignIn(response) {
-        // Decode the JWT token returned by Google to get name & email
-        const base64Url = response.credential.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const user = JSON.parse(window.atob(base64));
-
-        // Update the app's profile with the Google account info
-        profile = {
-            name: user.name || user.given_name || 'Guest',
-            email: user.email || ''
-        };
-        save('byteme_profile', profile);
-        applyProfile();
-
-        // Respect the "Keep me signed in" checkbox and enter the dashboard
-        (($('keepSigned').checked) ? localStorage : sessionStorage).setItem('byteme_signedin', '1');
-        showDashboard();
-        toast('Signed in as ' + profile.name);
+    async function handleGoogleSignIn(response) {
+        // the server checks the Google token itself, the browser is never trusted
+        try {
+            const data = await api('/api/google', { credential: response.credential, remember: $('keepSigned').checked });
+            enterApp(data.user);
+            toast('Signed in as ' + data.user.name);
+        } catch (err) { toast(err.message); }
     }
 
     function showAuthView(id) {
@@ -682,17 +689,32 @@ function save(key, value) {
         btn.innerHTML = '<svg class="icon"><use href="#' + (show ? 'i-eyeoff' : 'i-eye') + '"/></svg>';
     }
 
-    function sendResetLink() {
+async function sendResetLink() {
         const email = $('forgotEmail').value.trim();
         if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Enter a valid email address.'); return; }
-        toast('Reset link sent to ' + email);
+        try {
+            await api('/api/forgot', { email });
+        } catch (err) { toast(err.message); return; }
+        toast('If that account exists, a reset link is on its way.');
+        showAuthView('viewForgotSent');
+    }
+
+    async function submitNewPassword() {
+        const pass = $('newPass').value;
+        const confirmPass = $('newPassConfirm').value;
+        if (pass.length < 8) { toast('Password must be at least 8 characters.'); return; }
+        if (pass !== confirmPass) { toast('Passwords do not match.'); return; }
+        const token = new URLSearchParams(location.search).get('reset');
+        try {
+            await api('/api/reset', { token, password: pass });
+        } catch (err) { toast(err.message); return; }
+        history.replaceState(null, '', location.pathname);
         showAuthView('viewResetDone');
     }
 
-
-    function signOut() {
-        localStorage.removeItem('byteme_signedin');
-        sessionStorage.removeItem('byteme_signedin');
+        function signOut() {
+        api('/api/logout', {}).catch(() => {});
+        signedIn = false;
         currentId = null;
         clearPending();
         closeMenus();
@@ -753,7 +775,7 @@ function save(key, value) {
     }
     function togglePassword() { setPasswordVisible($('pPass').type === 'password'); }
 
-    function saveProfile() {
+async function saveProfile() {
         const name = $('pName').value.trim();
         const email = $('pEmail').value.trim();
         const pass = $('pPass').value;
@@ -761,15 +783,17 @@ function save(key, value) {
         if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Enter a valid email address.'); return; }
         if (pass && pass.length < 8) { toast('Password must be at least 8 characters.'); return; }
 
-        profile = { name, email };
+        try {
+            const data = await api('/api/profile', { name, email, password: pass || undefined });
+            profile = { name: data.user.name, email: data.user.email };
+        } catch (err) { toast(err.message); return; }
         save('byteme_profile', profile);
         applyProfile();
         closeEdit();
-        // there is no account server yet, so passwords are deliberately not stored
-        toast(pass ? 'Profile saved. Passwords aren\'t stored until real accounts exist.' : 'Profile saved.');
+        toast(pass ? 'Profile and password saved.' : 'Profile saved.');
     }
 
-    /* ---------- settings: language + theme ---------- */
+        /* ---------- settings: language + theme ---------- */
     function renderLangMenu() {
         $('langMenu').innerHTML = Object.entries(LANGS).map(([key, [name, sub]]) =>
             '<button type="button" class="opt' + (key === settings.lang ? ' selected' : '') + '" data-lang="' + key + '">' +
@@ -1098,13 +1122,13 @@ function save(key, value) {
                 })
             });
             const data = await res.json();
+            if (res.status === 401) { signedIn = false; signOut(); toast('Your session expired. Please sign in again.'); throw new Error('Please sign in again.'); }
             if (!res.ok) throw new Error(data.error || 'Something went wrong');
             conv.messages.push({ role: 'model', text: data.reply });
             conv.updated = Date.now();
             saveConvs();
         } catch (err) {
-            conv._error = 'Could not get a reply: ' + err.message +
-                ' (is the server running? Run: python server.py, then open http://localhost:3000)';
+            conv._error = 'Could not get a reply: ' + err.message;
         } finally {
             busy = false;
             busyConvId = null;
@@ -1239,7 +1263,6 @@ function save(key, value) {
         $(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveProfile(); });
     });
 
-    /* ---------- start up ---------- */
     // how the AI greets you at overview (depends on the time of the day)
     (function () {
         const h = new Date().getHours();
@@ -1249,7 +1272,18 @@ function save(key, value) {
     applyTheme();
     renderLangMenu();
     applyProfile();
-    if (isSignedIn()) showDashboard();
+// ask the server whether our cookie session is still valid
+    (async function () {
+        if (new URLSearchParams(location.search).get('reset')) {
+            $('loginPage').classList.remove('hidden');
+            showAuthView('viewNewPass');
+            return;
+        }
+        try {
+            const data = await api('/api/me', null, 'GET');
+            enterApp(data.user);
+        } catch (e) { /* not signed in: the login page stays visible */ }
+    })();
 </script>
 
 </body>
