@@ -587,11 +587,21 @@ function save(key, value) {
     let signedIn = false;
     const isSignedIn = () => signedIn;
 
+    // the login token is kept in the browser and sent with every request (works even if cookies are blocked)
+    const getToken = () => localStorage.getItem('byteme_token') || sessionStorage.getItem('byteme_token') || '';
+    function setToken(token) {
+        localStorage.removeItem('byteme_token');
+        sessionStorage.removeItem('byteme_token');
+        if (token) (($('keepSigned').checked) ? localStorage : sessionStorage).setItem('byteme_token', token);
+    }
+
     async function api(path, body, method) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (getToken()) headers['Authorization'] = 'Bearer ' + getToken();
         const res = await fetch(API + path, {
             method: method || 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: method === 'GET' ? undefined : JSON.stringify(body || {})
         });
         let data = {};
@@ -600,7 +610,8 @@ function save(key, value) {
         return data;
     }
 
-    function enterApp(user) {
+    function enterApp(user, token) {
+        if (token) setToken(token);
         profile = { name: user.name, email: user.email };
         save('byteme_profile', profile);
         applyProfile();
@@ -656,7 +667,7 @@ function save(key, value) {
         const pass = $('loginPass').value;
         try {
             const data = await api('/api/login', { email, password: pass, remember: $('keepSigned').checked });
-            enterApp(data.user);
+            enterApp(data.user, data.token);
             toast('Welcome back, ' + data.user.name + '!');
         } catch (err) { toast(err.message); }
     }
@@ -672,7 +683,7 @@ function save(key, value) {
         // the server checks the Google token itself, the browser is never trusted
         try {
             const data = await api('/api/google', { credential: response.credential, remember: $('keepSigned').checked });
-            enterApp(data.user);
+            enterApp(data.user, data.token);
             toast('Signed in as ' + data.user.name);
         } catch (err) { toast(err.message); }
     }
@@ -714,6 +725,7 @@ async function sendResetLink() {
 
         function signOut() {
         api('/api/logout', {}).catch(() => {});
+        setToken('');
         signedIn = false;
         currentId = null;
         clearPending();
@@ -1108,9 +1120,12 @@ async function saveProfile() {
             // only the newest message with files keeps its file data, so old files do not pile up in every request
         let lastAttIndex = -1;
          conv.messages.forEach((m, i) => { if (m._att && m._att.length) lastAttIndex = i; });
+            const chatHeaders = { 'Content-Type': 'application/json' };
+            if (getToken()) chatHeaders['Authorization'] = 'Bearer ' + getToken();
             const res = await fetch(API + '/api/chat', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                headers: chatHeaders,
                 body: JSON.stringify({
                     language: settings.lang,
                     mode: conv.mode,
@@ -1263,6 +1278,7 @@ async function saveProfile() {
         $(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveProfile(); });
     });
 
+    /* ---------- start up ---------- */
     // how the AI greets you at overview (depends on the time of the day)
     (function () {
         const h = new Date().getHours();
