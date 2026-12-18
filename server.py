@@ -434,6 +434,9 @@ class Handler(BaseHTTPRequestHandler):
         return "; ".join(parts)
 
     def _token(self):
+        auth = self.headers.get("Authorization") or ""
+        if auth.startswith("Bearer ") and len(auth) > 10:
+            return auth[7:].strip()
         raw = self.headers.get("Cookie")
         if not raw:
             return None
@@ -452,6 +455,17 @@ class Handler(BaseHTTPRequestHandler):
     def _need_user(self):
         user = self._user()
         if not user:
+            token = self._token()
+            with database() as c:
+                n_sessions = c.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+                n_users = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+            print(
+                "401 on", self.path,
+                "| token sent:", "yes" if token else "NO (no cookie / no Authorization header)",
+                "| sessions in db:", n_sessions,
+                "| users in db:", n_users,
+                "| db file:", DB_PATH,
+            )
             raise HttpError("Please sign in first.", 401)
         return user
 
@@ -471,7 +485,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _start_session(self, user_row, remember):
         token, max_age = create_session(user_row["id"], remember)
-        self._send(200, {"user": public_user(user_row)}, self._session_cookie(token, max_age))
+        self._send(200, {"user": public_user(user_row), "token": token}, self._session_cookie(token, max_age))
 
     # ---------- routes ----------
     def do_OPTIONS(self):
